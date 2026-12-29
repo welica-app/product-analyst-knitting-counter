@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The next test</title>
+<style>
+:root{--ink:#26222b;--soft:#6a6472;--line:#ddd5df;--plum:#6b2f5b;--pale:#f8f1f6;--ok:#2f7d5b;--no:#d9a05b}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Calibri,"Segoe UI",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}h1{font-size:32px;margin:0 0 8px}h2{font-size:22px;margin:34px 0 8px}p{margin:0 0 10px}
+.note{background:var(--pale);border-left:5px solid var(--plum);padding:14px 18px;border-radius:4px}.note p:last-child{margin:0}
+.f{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr 330px;gap:6px 24px;align-items:center}.f b{display:block}.f span{color:var(--soft);font-size:15px}
+select,input{font:inherit;padding:8px 10px;border:1px solid #a99fae;border-radius:6px;background:#fffbe6;width:100%}.two{display:flex;gap:8px;align-items:center}.two input{width:90px}.two span{color:var(--ink)}
+button{font:inherit;font-weight:700;background:var(--plum);color:#fff;border:0;border-radius:6px;padding:11px 24px;cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c58ab5;outline-offset:2px}
+#msg{color:#9b2c1e;font-weight:700;margin:12px 0 0}.big{font-size:21px;font-weight:700}
+.sq{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;max-width:380px;margin:6px 0 4px}.sq i{aspect-ratio:1;border-radius:2px;background:var(--ok)}.sq i.x{background:#fff;border:2px solid var(--no)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px}pre{font:15px/1.5 Consolas,monospace;white-space:pre-wrap;background:#f4f3f5;padding:14px;border-radius:6px;user-select:all}
+@media(max-width:700px){.f,.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>The next test</h1>
+<div class="note"><p><b>Ana's question:</b> "Should new knitters get the new counter from their first day? The others keep the old one for now, that is settled. For the new ones I want to be sure, because then we have to look after two counters.</p>
+<p>It is worth it if at least 3 more people in 100 are still counting their rows with us in their second week. So my limit is <b>3 points</b>. And please tell me within <b>12 weeks</b>."</p></div>
+<p style="margin-top:14px">The first two tests used up most of the people who were there already. Now only people who are new to the app can join a test: each week, 800 new knitters and 1,000 knitters of years. Half of them get the old counter, and half get the new one.</p>
+<h2>1. Your plan</h2>
+<p>A word is not clear? <b>Guide.pdf</b>, page 2, explains each field with a bakery.</p>
+<form id="f">
+<label class="f"><div><b>Who is in the test</b><span>The people whom you ask to join</span></div><select id="who"><option value="">Choose</option><option value="0">New knitters</option><option value="1">Knitters of years</option><option value="2">Everybody</option></select></label>
+<label class="f"><div><b>The one measure that counts</b><span>What each person has to do</span></div><select id="me"><option value="">Choose</option><option value="0">20 rows in the first 24 hours</option><option value="1">20 rows on 3 days of the second week</option></select></label>
+<label class="f"><div><b>People in each group</b><span>So many with the old counter, and as many with the new one. From 100 to 10,000</span></div><input id="n" inputmode="numeric" autocomplete="off"></label>
+<label class="f"><div><b>The rule for a yes</b><span>Ana gives them the new counter only if this is true</span></div><select id="ru"><option value="">Choose</option><option value="0">The low end of the range is above 3</option><option value="1">The difference itself is above 3</option><option value="2">The high end of the range is above 3</option><option value="3">The low end of the range is above 0</option></select></label>
+<div class="f"><div><b>Your forecast</b><span>The difference, new minus old, that one such test will show. In points. High minus low is at most 8</span></div><div class="two"><span>from</span><input id="lo" aria-label="Forecast, low" autocomplete="off"><span>to</span><input id="hi" aria-label="Forecast, high" autocomplete="off"><span>points</span></div></div>
+<p style="margin-top:12px"><button>Play the plan</button></p><p id="msg" role="alert"></p></form>
+<div id="out" hidden>
+<h2>2. Your plan in 200 tests</h2><p id="sum" class="big"></p><p id="wk"></p>
+<div class="pair"><div><p><b>100 tests in which new knitters gain enough for Ana.</b> A yes is right.</p><div class="sq" id="a"></div><p id="ta"></p></div><div><p><b>100 tests in which new knitters gain too little for her.</b> A no is right.</p><div class="sq" id="b"></div><p id="tb"></p></div></div>
+<p>A full square is a right decision. An empty one is a wrong one.</p>
+<h2>3. One test, played to the end</h2><p id="one"></p><p id="fc" class="big"></p>
+<h2>4. For your logbook</h2><p>Copy all your plays before you close the page. It does not keep them.</p><pre id="log"></pre>
+</div>
+<h2>What this page knows, and what it does not</h2>
+<p>The page is a simulation. It copies one thing: chance, which gives each test other people. It uses made-up shares of people who keep counting, close to those of the last test. It leaves out holidays, broken phones and people who hear about the bell from a friend. The same plan always gives the same result, so a second try brings no better luck.</p>
+</main><script>
+const SEED=1395,Q=[[[450,120,120],[300,65,20]],[[540,100,100],[520,-60,-60]]],W=[800,1000,1800],M=702/1598;
+function rnd(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function zs(seed){const r=rnd(seed);return Array.from({length:400},()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()))}
+function share(w,m,k){const g=w<2?Q[w][m]:Q[0][m].map((x,i)=>M*x+(1-M)*Q[1][m][i]);return[g[0]/1000,(g[0]+g[1+k])/1000]}
+function test(w,m,n,k,z1,z2){const[p,q]=share(w,m,k),d=(p,z)=>Math.min(n,Math.max(0,Math.round(n*p+z*Math.sqrt(n*p*(1-p)))))/n,a=d(p,z1),b=d(q,z2),s=1.96*Math.sqrt(a*(1-a)/n+b*(1-b)/n);return[a,b,b-a,b-a-s,b-a+s].map(x=>100*x)}
+function yes(r,ru){return[r[3]>3,r[2]>3,r[4]>3,r[3]>0][ru]}
+function play(w,m,n,ru,seed=SEED){const z=zs(seed),R=[[],[]];for(let i=0;i<100;i++)for(const k of[0,1])R[k].push(yes(test(w,m,n,k,z[4*i+2*k],z[4*i+2*k+1]),ru)===(k===0));
+return{R,ok:R.map(x=>x.filter(Boolean).length),join:2*n/W[w],weeks:2*n/W[w]+(m?2:1/7),one:test(w,m,n,0,.4,-.45)}}
+if(typeof document!=='undefined'){const $=i=>document.getElementById(i),pt=x=>{const s=Math.abs(x).toFixed(1);return s==='0.0'?s:(x<0?'-':'+')+s},num=s=>s.trim()===''?NaN:Number(s.trim().replace(',','.')),log=[];
+$('f').onsubmit=e=>{e.preventDefault();const bad=t=>{$('msg').textContent=t;$('out').hidden=true};
+const v=['who','me','ru'].map(i=>$(i).value);if(v.includes(''))return bad('Choose who, the measure and the rule first.');
+const n=Number($('n').value.replace(/[,\s]/g,''));if(!Number.isInteger(n)||n<100||n>10000)return bad('People in each group: a whole number from 100 to 10,000.');
+const lo=num($('lo').value),hi=num($('hi').value);if(isNaN(lo)||isNaN(hi)||lo>=hi)return bad('Your forecast needs a low and a higher number, such as from -2 to 3.');
+if(hi-lo>8.0001)return bad('Your forecast is more than 8 points wide. A forecast that fits nearly every result says nothing. Be braver.');
+$('msg').textContent='';const[w,m,ru]=v.map(Number),r=play(w,m,n,ru),t=r.ok[0]+r.ok[1],o=r.one,y=yes(o,ru),hit=o[2]>=lo&&o[2]<=hi,k=r.weeks.toFixed(1),sel=i=>$(i).selectedOptions[0].text;
+$('sum').textContent=`Right in ${t} of 200 tests. The aim is 180.`;$('wk').textContent=`One test takes ${k} weeks: ${r.join.toFixed(1)} weeks until all have joined, and ${m?'2 weeks':'1 day'} to watch the last ones. Ana gave you 12.`;
+[['a',0,'said yes','said no'],['b',1,'said no','said yes']].forEach(([i,j,g,h])=>{$(i).replaceChildren(...r.R[j].map(x=>{const q=document.createElement('i');if(!x)q.className='x';return q}));$('t'+i).textContent=`Your plan ${g} in ${r.ok[j]} and ${h} in ${100-r.ok[j]}.`});
+const res=`${pt(o[2])} points, with a range from ${pt(o[3])} to ${pt(o[4])}`;
+$('one').textContent=`Old counter: ${o[0].toFixed(1)}%. New counter: ${o[1].toFixed(1)}%. The difference is ${res}. By your rule, the answer is ${y?'yes':'no'}.`;
+$('fc').textContent=`Your forecast was ${pt(lo)} to ${pt(hi)}. The difference is ${hit?'inside':'outside'} it.`;
+log.push(`Play ${log.length+1}. ${sel('who')}. ${sel('me')}. ${n.toLocaleString('en-US')} in each group. Yes if: ${sel('ru').toLowerCase()}.\nRight in ${t} of 200 (yes right ${r.ok[0]} of 100, no right ${r.ok[1]} of 100). ${k} weeks.\nForecast ${pt(lo)} to ${pt(hi)}. One test: ${res}. Answer: ${y?'yes':'no'}. Forecast ${hit?'met':'missed'}.`);
+$('log').textContent=log.join('\n\n');$('out').hidden=false;$('sum').scrollIntoView({block:'center'})}}
+else module.exports={play};
+</script></body></html>
